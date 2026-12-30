@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { postsAPI } from '../services/api';
+import { AuthContext } from '../context/AuthContext';
 
 export default function CreatePostForm({ onPostCreated }) {
   const [body, setBody] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { isGuest, askToLogin, handleExpiredLogin } = useContext(AuthContext);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!body.trim()) return;
+    if (isGuest) {
+      askToLogin();
+      return;
+    }
 
     setLoading(true);
     setError('');
@@ -18,7 +24,7 @@ export default function CreatePostForm({ onPostCreated }) {
       setBody('');
       onPostCreated();
     } catch (err) {
-      setError('Failed to create post');
+      if (!handleExpiredLogin(err)) setError('Failed to create post');
     } finally {
       setLoading(false);
     }

@@ -7,6 +7,10 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
+
+  // While a saved login is still being checked, the person is not a guest yet.
+  const isGuest = !loading && !user;
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -47,8 +51,32 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const askToLogin = () => setLoginPromptOpen(true);
+  const closeLoginPrompt = () => setLoginPromptOpen(false);
+
+  // Logins expire after a while. Returns true if that is why a request failed.
+  const handleExpiredLogin = (err) => {
+    if (err.response?.status !== 401) return false;
+    logout();
+    askToLogin();
+    return true;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isGuest,
+        login,
+        register,
+        logout,
+        loading,
+        loginPromptOpen,
+        askToLogin,
+        closeLoginPrompt,
+        handleExpiredLogin
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

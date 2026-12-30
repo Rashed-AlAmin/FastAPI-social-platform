@@ -1,10 +1,19 @@
 import { useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
+const linkStyle = {
+  padding: '8px 20px',
+  fontSize: '14px',
+  fontWeight: '600',
+  borderRadius: '6px',
+  textDecoration: 'none'
+};
+
 export default function Navbar() {
-  const { user, logout } = useContext(AuthContext);
+  const { user, isGuest, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleLogout = () => {
     logout();
@@ -36,6 +45,16 @@ export default function Navbar() {
             SocialHub
           </h1>
         </div>
+        {isGuest && (
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <Link to="/login" state={{ from: pathname }} style={{ ...linkStyle, color: '#2d3748', background: 'white' }}>
+              Log in
+            </Link>
+            <Link to="/register" state={{ from: pathname }} style={{ ...linkStyle, color: 'white', border: '1px solid white' }}>
+              Sign up
+            </Link>
+          </div>
+        )}
         {user && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <span style={{

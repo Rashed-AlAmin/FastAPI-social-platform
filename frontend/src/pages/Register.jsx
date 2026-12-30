@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 export default function Register() {
@@ -11,6 +11,7 @@ export default function Register() {
   const [success, setSuccess] = useState('');
   const { register } = useContext(AuthContext);
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,7 +26,7 @@ export default function Register() {
     try {
       await register(email, username, password);
       setSuccess('Registration successful! Redirecting...');
-      setTimeout(() => navigate('/login'), 2000);
+      setTimeout(() => navigate('/login', { state: { from } }), 2000);
     } catch (err) {
       setError(err.response?.data?.detail || 'Registration failed');
     }
@@ -254,6 +255,7 @@ export default function Register() {
             <div style={{ textAlign: 'center', fontSize: '14px' }}>
               <Link
                 to="/login"
+                state={{ from }}
                 style={{
                   color: '#2563eb',
                   textDecoration: 'none',

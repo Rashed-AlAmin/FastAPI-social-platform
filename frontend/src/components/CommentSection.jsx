@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { commentsAPI } from '../services/api';
+import { AuthContext } from '../context/AuthContext';
 import { timeAgo } from '../utils/timeAgo';
 
 export default function CommentSection({ postId }) {
@@ -7,6 +8,7 @@ export default function CommentSection({ postId }) {
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const { isGuest, askToLogin, handleExpiredLogin } = useContext(AuthContext);
 
   useEffect(() => {
     fetchComments();
@@ -26,6 +28,10 @@ export default function CommentSection({ postId }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!newComment.trim()) return;
+    if (isGuest) {
+      askToLogin();
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -33,8 +39,7 @@ export default function CommentSection({ postId }) {
       setNewComment('');
       fetchComments();
     } catch (err) {
-      console.error('Failed to post comment:', err);
-      alert('Failed to post comment');
+      if (!handleExpiredLogin(err)) alert('Failed to post comment');
     } finally {
       setSubmitting(false);
     }

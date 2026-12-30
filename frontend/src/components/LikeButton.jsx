@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { postsAPI } from '../services/api';
+import { AuthContext } from '../context/AuthContext';
 
 export default function LikeButton({ post }) {
   const [liked, setLiked] = useState(post.liked_by_me);
   const [likes, setLikes] = useState(post.likes);
   const [saving, setSaving] = useState(false);
+  const { isGuest, askToLogin, handleExpiredLogin } = useContext(AuthContext);
 
   const handleClick = async (e) => {
     e.stopPropagation();
+    if (isGuest) {
+      askToLogin();
+      return;
+    }
 
     // Show the change straight away, and undo it if the server says no.
     setLiked(!liked);
@@ -19,10 +25,12 @@ export default function LikeButton({ post }) {
       } else {
         await postsAPI.like(post.id);
       }
-    } catch {
+    } catch (err) {
       setLiked(liked);
       setLikes(likes);
-      alert('Could not save your like. Please try again.');
+      if (!handleExpiredLogin(err)) {
+        alert('Could not save your like. Please try again.');
+      }
     } finally {
       setSaving(false);
     }

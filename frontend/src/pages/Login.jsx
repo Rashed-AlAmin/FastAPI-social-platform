@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 export default function Login() {
@@ -8,6 +8,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
+  const from = useLocation().state?.from || '/feed';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -15,7 +16,7 @@ export default function Login() {
 
     try {
       await login(email, password);
-      navigate('/feed');
+      navigate(from);
     } catch (err) {
       setError('Invalid email or password');
     }
@@ -142,7 +143,7 @@ export default function Login() {
               justifyContent: 'space-between',
               fontSize: '14px'
             }}>
-              <Link to="/register" style={linkStyle}>
+              <Link to="/register" state={{ from }} style={linkStyle}>
                 Register
               </Link>
               <a href="#" style={linkStyle}>
