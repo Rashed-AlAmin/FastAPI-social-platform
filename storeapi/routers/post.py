@@ -29,7 +29,7 @@ def select_post_and_likes(current_user: User | None):
 
     liked_by_me = sqlalchemy.false()
     if current_user:
-        my_like = sqlalchemy.case((like_table.c.user_id == current_user.id, 1))
+        my_like = sqlalchemy.case((like_table.c.user_id == current_user.id, like_table.c.id))
         liked_by_me = sqlalchemy.func.count(my_like) > 0
 
     return (
