@@ -15,6 +15,7 @@ logger=logging.getLogger(__name__)
 ALGORITHM=config.ALGORITHM
 SECRET_KEY=config.SECRET_KEY
 oauth2_scheme=OAuth2PasswordBearer(tokenUrl="token")
+optional_oauth2_scheme=OAuth2PasswordBearer(tokenUrl="token",auto_error=False)
 pwd_context=CryptContext(schemes=["bcrypt"])
 
 def create_credentials_exception(detail:str)->HTTPException:
@@ -96,3 +97,12 @@ async def get_current_user(token:Annotated[str,Depends(oauth2_scheme)]):
     if user is None:
         raise create_credentials_exception("could not find user for this token")
     return user
+
+async def get_optional_user(token:Annotated[str|None,Depends(optional_oauth2_scheme)]):
+    """The feed is public, so a missing or expired token means a guest, not an error."""
+    if token is None:
+        return None
+    try:
+        return await get_current_user(token)
+    except HTTPException:
+        return None

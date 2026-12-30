@@ -15,6 +15,7 @@ class UserPost(UserPostIn):
 class UserPostWithLikes(UserPost):
     model_config = ConfigDict(from_attributes=True)
     likes: int
+    liked_by_me: bool = False
     username: str  # Add username
 
 class CommentIn(BaseModel):
@@ -36,5 +37,6 @@ class PostLikeIn(BaseModel):
     post_id: int
 
 class PostLike(PostLikeIn):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     user_id: int

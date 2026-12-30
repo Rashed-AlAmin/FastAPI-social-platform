@@ -21,6 +21,7 @@ def anyio_backend():
 async def db()->AsyncGenerator:
     await database.connect()
     if os.environ.get("ENV_STATE") == "test":
+        await database.execute("DELETE FROM likes")
         await database.execute("DELETE FROM comments")
         await database.execute("DELETE FROM posts")
         await database.execute("DELETE FROM users")
@@ -35,7 +36,7 @@ async def async_client()->AsyncGenerator:
 
 @pytest.fixture()
 async def registered_user(async_client:AsyncClient)->dict:
-    user_details={"email":"test@example.net","password":"1234"}
+    user_details={"email":"test@example.net","username":"tester","password":"1234"}
     await async_client.post("/register",json=user_details)
     query=user_table.select().where(user_table.c.email==user_details["email"])
     user=await database.fetch_one(query)
@@ -54,6 +55,7 @@ async def confirmed_user(registered_user:dict)->dict:
 
 @pytest.fixture()
 async def logged_in_token(async_client:AsyncClient,confirmed_user:dict)->str:
-    response=await async_client.post("/token",json=confirmed_user)
+    login_form={"username":confirmed_user["email"],"password":confirmed_user["password"]}
+    response=await async_client.post("/token",data=login_form)
     return response.json()["access_token"]
 
