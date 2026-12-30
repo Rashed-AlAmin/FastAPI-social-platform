@@ -141,7 +141,7 @@ export default function Feed() {
             <PostCard
               key={post.id}
               post={post}
-              onLike={fetchPosts}
+              onUpdate={fetchPosts}
               onDelete={fetchPosts}
               currentUserId={user?.id}
             />

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { postsAPI } from '../services/api';
 import Navbar from '../components/Navbar';
 import CommentSection from '../components/CommentSection';
+import LikeButton from '../components/LikeButton';
 import { timeAgo } from '../utils/timeAgo';
 
 export default function PostDetail() {
@@ -23,15 +24,6 @@ export default function PostDetail() {
       console.error('Failed to fetch post');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLike = async () => {
-    try {
-      await postsAPI.like(post.id);
-      fetchPost();
-    } catch (err) {
-      console.error('Failed to like post');
     }
   };
 
@@ -185,28 +177,7 @@ export default function PostDetail() {
             paddingTop: '16px',
             borderTop: '1px solid #f3f4f6'
           }}>
-            <button
-              onClick={handleLike}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                color: '#6b7280',
-                background: 'transparent',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'background 0.2s'
-              }}
-              onMouseEnter={(e) => e.target.style.background = '#fef2f2'}
-              onMouseLeave={(e) => e.target.style.background = 'transparent'}
-            >
-              <span style={{ fontSize: '18px' }}>❤️</span>
-              <span>{post.likes || 0} likes</span>
-            </button>
+            <LikeButton post={post} />
           </div>
         </div>
 

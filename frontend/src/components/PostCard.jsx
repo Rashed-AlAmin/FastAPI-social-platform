@@ -2,28 +2,15 @@ import { useState } from 'react';
 import { postsAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { timeAgo } from '../utils/timeAgo';
+import LikeButton from './LikeButton';
 
-export default function PostCard({ post, onLike, onDelete, currentUserId }) {
-  const [liking, setLiking] = useState(false);
+export default function PostCard({ post, onUpdate, onDelete, currentUserId }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedBody, setEditedBody] = useState(post.body);
   const [updating, setUpdating] = useState(false);
   const navigate = useNavigate();
 
   const isOwnPost = currentUserId === post.user_id;
-
-  const handleLike = async (e) => {
-    e.stopPropagation();
-    setLiking(true);
-    try {
-      await postsAPI.like(post.id);
-      onLike();
-    } catch (err) {
-      console.error('Failed to like post');
-    } finally {
-      setLiking(false);
-    }
-  };
 
   const handleDelete = async (e) => {
     e.stopPropagation();
@@ -50,7 +37,7 @@ export default function PostCard({ post, onLike, onDelete, currentUserId }) {
     try {
       await postsAPI.update(post.id, editedBody);
       setIsEditing(false);
-      onLike();
+      onUpdate();
     } catch (err) {
       alert('Failed to update post');
     } finally {
@@ -235,29 +222,7 @@ export default function PostCard({ post, onLike, onDelete, currentUserId }) {
         paddingTop: '12px',
         borderTop: '1px solid #f3f4f6'
       }}>
-        <button
-          onClick={handleLike}
-          disabled={liking}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px 12px',
-            fontSize: '13px',
-            color: '#6b7280',
-            background: 'transparent',
-            border: 'none',
-            borderRadius: '6px',
-            cursor: liking ? 'not-allowed' : 'pointer',
-            fontWeight: '500',
-            transition: 'background 0.2s'
-          }}
-          onMouseEnter={(e) => e.target.style.background = '#fef2f2'}
-          onMouseLeave={(e) => e.target.style.background = 'transparent'}
-        >
-          <span style={{ fontSize: '16px' }}>❤️</span>
-          <span>{post.likes || 0}</span>
-        </button>
+        <LikeButton post={post} />
         <span style={{ fontSize: '13px', color: '#9ca3af' }}>💬 Click to comment</span>
       </div>
     </div>
